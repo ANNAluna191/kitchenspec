@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitchenSpec — калькулятор спецификации кухни</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M3 9.5L12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-5H9v5H4a1 1 0 0 1-1-1V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M9 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">KitchenSpec</span>
+          <span class="brand-tag">Калькулятор кухни</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <p class="nav-label">Разделы</p>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <span>Все позиции</span>
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button class="nav-item" data-filter="Нижние модули">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h18v10H3V7Zm2 3h4v4H5v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Нижние модули</span>
+          <span class="nav-count" id="count-bottom">0</span>
+        </button>
+        <button class="nav-item" data-filter="Верхние модули">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 5h18v8H3V5Zm2 2h4v4H5V7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Верхние модули</span>
+          <span class="nav-count" id="count-top">0</span>
+        </button>
+        <button class="nav-item" data-filter="Столешница и фартук">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 10h18M5 10l2 8h10l2-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span>Столешница и фартук</span>
+          <span class="nav-count" id="count-top2">0</span>
+        </button>
+        <button class="nav-item" data-filter="Опции и работы">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3m7.07-13.07-2.12 2.12M7.05 16.95l-2.12 2.12M21 12h-3M6 12H3m16.07 4.95-2.12-2.12M7.05 7.05 4.93 4.93" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <span>Опции и работы</span>
+          <span class="nav-count" id="count-opt">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-header">
+          <span class="dot-live"></span>
+          <span class="sidebar-card-title">Прайс-лист</span>
+        </div>
+        <p class="sidebar-card-text" id="priceStatus">Встроенная копия прайса с Яндекс.Диска</p>
+        <p class="sidebar-card-meta" id="priceMeta">Позиций: 0</p>
+        <div class="sidebar-card-actions">
+          <button class="btn btn-refresh" id="btnRefreshPrice" type="button" title="Скачать актуальный прайс-лист с Яндекс.Диска">
+            <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4M20 4v7h-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="btnRefreshPriceText">Обновить данные</span>
+          </button>
+          <label class="btn btn-upload btn-upload-secondary" for="priceFile" title="Выбрать файл Excel, CSV или JSON вручную">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Загрузить файл</span>
+          </label>
+        </div>
+        <input type="file" id="priceFile" accept=".xlsx,.xls,.csv,.json" hidden />
+        <p class="sidebar-card-hint">«Обновить данные» скачивает прайс с Яндекс.Диска (нужен интернет). Можно выбрать файл вручную: Excel, CSV или JSON.</p>
+      </div>
+
+      <div class="sidebar-foot">
+        <p>Версия 1.0 · Локально</p>
+        <p class="muted">Данные хранятся в этом браузере</p>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <p class="eyebrow">Проект кухни</p>
+          <h1 class="page-title">Спецификация и расчёт</h1>
+          <p class="page-subtitle">Укажите размеры и количество — стоимость пересчитается автоматически.</p>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost" id="btnReset" title="Сбросить введённые значения">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4v5h.582m14.356 2A8.001 8.001 0 0 0 4.582 9M4.582 9H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-13.357 2m13.357-2H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Сбросить</span>
+          </button>
+          <button class="btn btn-primary" id="btnPrint" title="Распечатать или сохранить в PDF">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-3M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Печать / PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Summary cards -->
+      <section class="summary">
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Позиций в расчёте</p>
+            <p class="summary-value"><span id="statItems">0</span> <span class="summary-unit">из <span id="statTotal">0</span></span></p>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-mint">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10h18M7 15h.01M11 15h2M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Материалы</p>
+            <p class="summary-value" id="statMaterials">0 ₽</p>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Работы / опции</p>
+            <p class="summary-value" id="statServices">0 ₽</p>
+          </div>
+        </div>
+        <div class="summary-card summary-card-accent">
+          <div class="summary-body">
+            <p class="summary-label">Итого по спецификации</p>
+            <p class="summary-value summary-value-xl" id="statTotalSum">0 ₽</p>
+            <p class="summary-note" id="statNote">Введите размеры, чтобы увидеть расчёт</p>
+          </div>
+          <div class="summary-accent-decor" aria-hidden="true">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="1.2" opacity=".35"/><circle cx="60" cy="60" r="32" stroke="currentColor" stroke-width="1.2" opacity=".25"/><circle cx="60" cy="60" r="18" stroke="currentColor" stroke-width="1.2" opacity=".18"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace: parameters + table -->
+      <section class="workspace">
+        <div class="panel panel-params">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Параметры кухни</h2>
+              <p class="panel-subtitle">Быстрая оценка по длине гарнитура</p>
+            </div>
+            <span class="panel-badge">Авто</span>
+          </div>
+          <div class="params-grid">
+            <label class="field">
+              <span class="field-label">Общая длина, см</span>
+              <div class="field-input-wrap">
+                <input type="number" class="field-input" id="paramLength" min="0" step="1" placeholder="Например, 300" value="300" />
+                <span class="field-unit">см</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Длина верхнего ряда, см</span>
+              <div class="field-input-wrap">
+                <input type="number" class="field-input" id="paramTopLength" min="0" step="1" placeholder="Например, 240" value="240" />
+                <span class="field-unit">см</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Высота фартука, см</span>
+              <div class="field-input-wrap">
+                <input type="number" class="field-input" id="paramApronHeight" min="0" step="1" placeholder="60" value="60" />
+                <span class="field-unit">см</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Высота верхних шкафов</span>
+              <div class="field-select-wrap">
+                <select class="field-input field-select" id="paramTopHeight">
+                  <option value="72">72 см (стандарт)</option>
+                  <option value="92">92 см (высокие)</option>
+                </select>
+              </div>
+            </label>
+          </div>
+
+          <div class="params-divider"></div>
+
+          <div class="params-toggles">
+            <label class="toggle">
+              <input type="checkbox" id="optSink" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <span class="toggle-label">Модуль под мойку</span>
+                <span class="toggle-hint">60 см в нижнем ряду</span>
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="optCooktop" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <span class="toggle-label">Модуль под варочную панель</span>
+                <span class="toggle-hint">60 см в нижнем ряду</span>
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="optCornerBottom" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <span class="toggle-label">Угловой нижний модуль</span>
+                <span class="toggle-hint">1 шт</span>
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="optCornerTop" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <span class="toggle-label">Угловой верхний модуль</span>
+                <span class="toggle-hint">1 шт</span>
+              </span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-apply" id="btnApply">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7 9 18l-5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Применить параметры к расчёту</span>
+          </button>
+          <p class="params-note">Расчёт обновляется автоматически при изменении параметров. Кнопка «Применить» фиксирует значения и обновляет спецификацию. Любую позицию можно поправить вручную в таблице справа.</p>
+        </div>
+
+        <div class="panel panel-spec">
+          <div class="panel-header panel-header-spec">
+            <div>
+              <h2 class="panel-title">Спецификация</h2>
+              <p class="panel-subtitle">Позиции из прайса. Введите количество или длину в см.</p>
+            </div>
+            <div class="panel-tools">
+              <div class="search-wrap">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названию или артикулу..." />
+              </div>
+              <label class="filter-pill">
+                <input type="checkbox" id="onlyFilled" />
+                <span>Только заполненные</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="tableWrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th class="col-sku">Артикул</th>
+                  <th class="col-name">Наименование</th>
+                  <th class="col-unit">Ед.</th>
+                  <th class="col-price">Цена</th>
+                  <th class="col-qty">Кол-во / Длина</th>
+                  <th class="col-sum">Сумма</th>
+                </tr>
+              </thead>
+              <tbody id="specBody">
+                <!-- rows rendered by JS -->
+              </tbody>
+            </table>
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14 13h4m-2-2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <p class="empty-title">Нет позиций по фильтру</p>
+              <p class="empty-text">Попробуйте другой раздел или очистите поиск.</p>
+            </div>
+          </div>
+
+          <div class="spec-footer">
+            <div class="spec-footer-left">
+              <span class="spec-footer-note" id="specFooterNote">Цены указаны в рублях. Расчёт предварительный.</span>
+            </div>
+            <div class="spec-footer-totals">
+              <div class="total-row">
+                <span>Материалы</span>
+                <span id="footerMaterials">0 ₽</span>
+              </div>
+              <div class="total-row">
+                <span>Монтаж / работы</span>
+                <span id="footerServices">0 ₽</span>
+              </div>
+              <div class="total-row total-row-main">
+                <span>Итого</span>
+                <span id="footerTotal">0 ₽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>KitchenSpec — локальный калькулятор спецификаций</span>
+        <span class="app-footer-sep">·</span>
+        <span>Загрузите актуальные цены кнопкой «Обновить данные» — они сохранятся в этом браузере</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="xlsx.full.min.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>
